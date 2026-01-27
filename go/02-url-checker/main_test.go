@@ -4,6 +4,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"golang.org/x/net/html"
+)
+
+const (
+	expectTagName = "html"
 )
 
 // Get Content Using HTTP with status
@@ -26,6 +32,16 @@ func TestGetContentandStatusUsingHTTP(test *testing.T) {
 	}
 }
 
-//Get Html page from body
+// Get Html page from body
+func TestGetHTMLBodyFromContent(test *testing.T) {
+	content := "<html><body><a href=\"http://example.com\">Example</a></body></html>"
+	var htmlBody *html.Node = GetHTMLBodyFromContent(content)
+	if htmlBody == nil {
+		test.Error("Expected non-nil HTML body")
+	}
+	if htmlBody.FirstChild.Data != expectTagName {
+		test.Errorf("Expected HTML tag to have first child data '%s', got '%s'", expectTagName, htmlBody.FirstChild.Data)
+	}
+}
 
 //Parse Page and get list of urls

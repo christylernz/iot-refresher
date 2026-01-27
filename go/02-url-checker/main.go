@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
+
+	"golang.org/x/net/html"
 )
 
 func main() {
@@ -14,6 +17,13 @@ func main() {
 	status, content := GetContentUsingHTTP(&http.Client{}, *url)
 	fmt.Printf("Status: %d\n", status)
 	fmt.Printf("Content Length: %d\n", len(content))
+
+	htmlBody := GetHTMLBodyFromContent(content)
+	if htmlBody != nil {
+		fmt.Println("Successfully parsed HTML body")
+	} else {
+		fmt.Println("Failed to parse HTML body")
+	}
 }
 
 // GetContentUsingHTTP retrieves the content of the specified URL using the provided HTTP client.
@@ -31,4 +41,13 @@ func GetContentUsingHTTP(client *http.Client, url string) (int, string) {
 		return status, err.Error()
 	}
 	return status, string(content)
+}
+
+func GetHTMLBodyFromContent(content string) *html.Node {
+	reader := strings.NewReader(content)
+	doc, err := html.Parse(reader)
+	if err != nil {
+		return nil
+	}
+	return doc
 }
