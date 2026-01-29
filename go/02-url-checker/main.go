@@ -29,7 +29,6 @@ func main() {
 // GetContentUsingHTTP retrieves the content of the specified URL using the provided HTTP client.
 // It returns the HTTP status code and the content as a string.
 func GetContentUsingHTTP(client *http.Client, url string) (int, string) {
-	//Get Content Using HTTP with status
 	resp, err := client.Get(url)
 	if err != nil {
 		return 0, err.Error()
@@ -43,6 +42,7 @@ func GetContentUsingHTTP(client *http.Client, url string) (int, string) {
 	return status, string(content)
 }
 
+// GetHTMLBodyFromContent parses the provided HTML content string and returns the root HTML node.
 func GetHTMLBodyFromContent(content string) *html.Node {
 	reader := strings.NewReader(content)
 	doc, err := html.Parse(reader)
@@ -50,4 +50,34 @@ func GetHTMLBodyFromContent(content string) *html.Node {
 		return nil
 	}
 	return doc
+}
+
+// ParseURLsFromHTML extracts all URLs from anchor tags in the provided HTML node.
+// TODO: should we handle other links like <img>. Handle relative URLs?
+func ParseURLsFromHTML(node *html.Node) []string {
+	var urls []string = []string{}
+	for childNode := range node.ChildNodes() {
+		fmt.Println(childNode.Data)
+		if childNode.Type == html.ElementNode && childNode.Data == "a" {
+			href := GetAttributeValue(childNode, "href")
+			urls = append(urls, href)
+		}
+		childURLs := ParseURLsFromHTML(childNode)
+		urls = append(urls, childURLs...)
+
+	}
+
+	return urls
+}
+
+// GetAttributeValue retrieves the value of the specified attribute from the given HTML node.
+func GetAttributeValue(node *html.Node, attributeName string) string {
+	attributeValue := ""
+	for _, attribute := range node.Attr {
+		if attribute.Key == attributeName {
+			attributeValue = attribute.Val
+			break
+		}
+	}
+	return attributeValue
 }
