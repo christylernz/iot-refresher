@@ -1,5 +1,5 @@
 COMPILER = gcc
-FLAGS = -Wall -Wextra -std=c11
+FLAGS = -Wall -Wextra -std=c18
 
 SRC_FOLDER = src
 BUILD_FOLDER = .
