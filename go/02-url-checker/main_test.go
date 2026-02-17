@@ -35,7 +35,7 @@ func TestGetContentandStatusUsingHTTP(test *testing.T) {
 
 // Get Html page from body
 func TestGetHTMLBodyFromContent(test *testing.T) {
-	content := "<html><body><a href=\"http://example.com\">Example</a></body></html>"
+	content := "<html><body><a href='http://example.com'>Example</a></body></html>"
 	htmlBody := GetHTMLBodyFromContent(content)
 	if htmlBody == nil {
 		test.Error("Expected non-nil HTML body")
@@ -47,7 +47,7 @@ func TestGetHTMLBodyFromContent(test *testing.T) {
 
 // Parse Page and get list of urls
 func TestParsingURLsFromHTML(test *testing.T) {
-	htmlContent := "<html><body><a href=\"http://example.com\">Example</a><a href=\"http://test.com\">Test</a></body></html>"
+	htmlContent := "<html><body><a href='http://example.com'>Example</a><a href='http://test.com/testfolder/'>Test</a></body></html>"
 	inputHTML, err := html.Parse(strings.NewReader(htmlContent))
 	if err != nil {
 		test.Fatalf("Failed to parse HTML: %v", err)
@@ -56,7 +56,8 @@ func TestParsingURLsFromHTML(test *testing.T) {
 	if urls == nil {
 		test.Error("Expected non-nil URL list")
 	}
-	expectedURLs := []string{"http://example.com", "http://test.com"}
+	//TODO: do we want to remove trailing slash from relative URL? Some servers may care about the difference so I'm unsure.
+	expectedURLs := []string{"http://example.com", "http://test.com/testfolder/"}
 	if len(urls) != len(expectedURLs) {
 		test.Errorf("Expected %d URLs, got %d", len(expectedURLs), len(urls))
 	}
@@ -66,3 +67,38 @@ func TestParsingURLsFromHTML(test *testing.T) {
 		}
 	}
 }
+
+func TestRemovingFragmentsandEmptyURLs(test *testing.T) {
+	htmlContent := "<html><body><a href=\"http://example.com/page#section1\">With Fragment</a><a href=\"\">Empty</a><a href=\"#onlyfragment\">Only Fragment</a><a href=\"http://example.com/clean\">Clean</a></body></html>"
+	inputHTML, err := html.Parse(strings.NewReader(htmlContent))
+	if err != nil {
+		test.Fatalf("Failed to parse HTML: %v", err)
+	}
+	var urls []string = ParseURLsFromHTML(inputHTML)
+	if urls == nil {
+		test.Error("Expected non-nil URL list")
+	}
+	expectedURLs := []string{"http://example.com/page", "http://example.com/clean"}
+	for i, url := range urls {
+		if url != expectedURLs[i] {
+			test.Errorf("Expected URL %s, got %s", expectedURLs[i], url)
+		}
+	}
+
+}
+
+//TODO: I think this should be handled when we get the results back so we dont have to pass the base URL around.
+/* func TestParsingRelativeURLsFromHTML(test *testing.T) {
+	htmlContent := "<html><body><a href=\"/relative/path\">Relative</a><a href=\"http://absolute.com\">Absolute</a></body></html>"
+	inputHTML, err := html.Parse(strings.NewReader(htmlContent))
+	if err != nil {
+		test.Fatalf("Failed to parse HTML: %v", err)
+	}
+	var urls []string = ParseURLsFromHTML(inputHTML)
+	if urls == nil {
+		test.Error("Expected non-nil URL list")
+	}
+
+} */
+
+//Test removing duplicate links

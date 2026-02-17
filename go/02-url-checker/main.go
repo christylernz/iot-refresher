@@ -24,6 +24,10 @@ func main() {
 	} else {
 		fmt.Println("Failed to parse HTML body")
 	}
+	urls := ParseURLsFromHTML(htmlBody)
+	for index, link := range urls {
+		fmt.Printf("%v: %s\n", index, link)
+	}
 }
 
 // GetContentUsingHTTP retrieves the content of the specified URL using the provided HTTP client.
@@ -57,16 +61,13 @@ func GetHTMLBodyFromContent(content string) *html.Node {
 func ParseURLsFromHTML(node *html.Node) []string {
 	var urls []string = []string{}
 	for childNode := range node.ChildNodes() {
-		fmt.Println(childNode.Data)
 		if childNode.Type == html.ElementNode && childNode.Data == "a" {
 			href := GetAttributeValue(childNode, "href")
 			urls = append(urls, href)
 		}
 		childURLs := ParseURLsFromHTML(childNode)
 		urls = append(urls, childURLs...)
-
 	}
-
 	return urls
 }
 
